@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { API_URL } from "./api.js";
 import Header from "./components/Header.jsx";
 import FilterBar from "./components/FilterBar.jsx";
 import ProductGrid from "./components/ProductGrid.jsx";
 import CartPanel from "./components/CartPanel.jsx";
+
 
 function App() {
   const [cart, setCart] = useState([]);
@@ -17,7 +18,40 @@ function App() {
   //       fetch(API_URL)  →  response.json()  →  setProducts(data)
   //   • while loading, show a "ກຳລັງໂຫຼດ…" message instead of the grid
 
-  
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    async function loadProducts() {
+
+      try {
+        const case_has_product = API_URL;
+        const case_no_product = API_URL + "empty=1";
+        const case_error = API_URL + "?fail=1"
+        const case_slow_network = API_URL + "?delay=400"
+
+        const response = await fetch(case_slow_network);
+
+        if (!response.ok) throw new Error("Error!ບໍ່ສາມາດໂຫຼດຂໍ້ມູນໄດ້");
+        const data = await response.json();
+
+        setProducts(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+
+      }
+    }
+
+    loadProducts()
+  }, [reloadKey]);
+  function retry() {
+    setLoading(true);
+    setReloadKey((pre) => pre + 1);
+  }
 
   //
   // CHECKPOINT 2 — errors
@@ -38,7 +72,7 @@ function App() {
   //   Open the browser's Network tab: you should NOT see requests repeating.
   // ─────────────────────────────────────────────────────────────
 
-  const products = []; // TODO: replace with state that is filled by fetch
+  // const products = []; // TODO: replace with state that is filled by fetch
 
   // ── cart (unchanged from the Bug Hunt shop) ──
   function addToCart(product) {
@@ -69,7 +103,22 @@ function App() {
     category === "all" ? products : products.filter((p) => p.category === category);
 
   // TODO (Checkpoints 1–3): decide what to show — loading, error, empty, or the grid.
-  const content = <ProductGrid products={visible} onAdd={addToCart} />;
+  // const content = <ProductGrid products={visible} onAdd={addToCart} />;
+
+  let content;
+  if (loading) {
+    content = <div className="loading">ກຳລັງໂຫຼດ…</div>;
+  } else if (error) {
+    content = (<div className="status error"><p>{error}</p>
+      <button className="retry-btn" onClick={retry}
+              >ລອງໃໜ່</button>
+              </div>);
+  } else if (products.length === 0) {
+    content = <div className="status product">ຍັງບໍ່ມີສິນຄ້າໃນຮ້ານ</div>
+  }
+  else {
+    content = <ProductGrid products={visible} onAdd={addToCart} />;
+  }
 
   return (
     <div className="wrap">
