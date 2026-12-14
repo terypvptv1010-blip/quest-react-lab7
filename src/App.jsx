@@ -16,6 +16,9 @@ function App() {
   //   • inside useEffect (with the right dependency array!) call
   //       fetch(API_URL)  →  response.json()  →  setProducts(data)
   //   • while loading, show a "ກຳລັງໂຫຼດ…" message instead of the grid
+
+  
+
   //
   // CHECKPOINT 2 — errors
   //   • create state: error (start as null)
